@@ -2342,6 +2342,26 @@ static const uint16_t tls_default_sigalg[] = {
     0, /* SSL_PKEY_ED448 */
 };
 
+/*
+ * Private-use composite SLH-DSA SignatureScheme codepoints (0xFE41..0xFE46) are
+ * opt-in via explicit sigalgs configuration (e.g. SSL_CTX_set1_sigalgs_list)
+ * so default TLS 1.3 ClientHellos do not advertise private-use codepoints.
+ */
+static int tls1_sigalg_is_optin_only(uint16_t sigalg)
+{
+    switch (sigalg) {
+    case TLSEXT_SIGALG_slhdsa_sha2_128s_ed25519:
+    case TLSEXT_SIGALG_slhdsa_sha2_128f_ed25519:
+    case TLSEXT_SIGALG_slhdsa_sha2_128s_ecdsa_p256:
+    case TLSEXT_SIGALG_slhdsa_sha2_128f_ecdsa_p256:
+    case TLSEXT_SIGALG_slhdsa_shake_128s_ed25519:
+    case TLSEXT_SIGALG_slhdsa_sha2_192s_ecdsa_p384:
+        return 1;
+    default:
+        return 0;
+    }
+}
+
 int ssl_setup_sigalgs(SSL_CTX *ctx)
 {
     ERR_HANDLE *hdl = ERR_HANDLE_INITIALIZER;
@@ -2444,7 +2464,8 @@ int ssl_setup_sigalgs(SSL_CTX *ctx)
     for (i = OSSL_NELEM(sigalg_lookup_tbl); i < sigalgs_len; ++i) {
         SIGALG_LOOKUP *ent = &cache[i];
 
-        if (ent->available && !ent->advertise)
+        if (ent->available && !ent->advertise
+            && !tls1_sigalg_is_optin_only(ent->sigalg))
             tls12_sigalgs_list[enabled++] = ent->sigalg;
     }
 

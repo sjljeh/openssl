@@ -90,6 +90,16 @@ ENCODER_TEXT("SLH-DSA-SHAKE-192s", slh_dsa_shake_192s, yes),
 ENCODER_TEXT("SLH-DSA-SHAKE-192f", slh_dsa_shake_192f, yes),
 ENCODER_TEXT("SLH-DSA-SHAKE-256s", slh_dsa_shake_256s, yes),
 ENCODER_TEXT("SLH-DSA-SHAKE-256f", slh_dsa_shake_256f, yes),
+#if !defined(OPENSSL_NO_ECX)
+ENCODER_TEXT("SLH-DSA-SHA2-128s-Ed25519", slh_dsa_hybrid_sha2_128s_ed25519, no),
+ENCODER_TEXT("SLH-DSA-SHA2-128f-Ed25519", slh_dsa_hybrid_sha2_128f_ed25519, no),
+ENCODER_TEXT("SLH-DSA-SHAKE-128s-Ed25519", slh_dsa_hybrid_shake_128s_ed25519, no),
+#endif
+#if !defined(OPENSSL_NO_EC)
+ENCODER_TEXT("SLH-DSA-SHA2-128s-ECDSA-P256", slh_dsa_hybrid_sha2_128s_ecdsa_p256, no),
+ENCODER_TEXT("SLH-DSA-SHA2-128f-ECDSA-P256", slh_dsa_hybrid_sha2_128f_ecdsa_p256, no),
+ENCODER_TEXT("SLH-DSA-SHA2-192s-ECDSA-P384", slh_dsa_hybrid_sha2_192s_ecdsa_p384, no),
+#endif
 #endif
 #ifndef OPENSSL_NO_LMS
 ENCODER_TEXT("LMS", lms, yes),
@@ -327,6 +337,46 @@ ENCODER_w_structure("SLH-DSA-SHAKE-192s", slh_dsa_shake_192s, yes, pem, SubjectP
 ENCODER_w_structure("SLH-DSA-SHAKE-192f", slh_dsa_shake_192f, yes, pem, SubjectPublicKeyInfo),
 ENCODER_w_structure("SLH-DSA-SHAKE-256s", slh_dsa_shake_256s, yes, pem, SubjectPublicKeyInfo),
 ENCODER_w_structure("SLH-DSA-SHAKE-256f", slh_dsa_shake_256f, yes, pem, SubjectPublicKeyInfo),
+#if !defined(OPENSSL_NO_ECX)
+ENCODER_w_structure("SLH-DSA-SHA2-128s-Ed25519", slh_dsa_hybrid_sha2_128s_ed25519, no, der, EncryptedPrivateKeyInfo),
+ENCODER_w_structure("SLH-DSA-SHA2-128f-Ed25519", slh_dsa_hybrid_sha2_128f_ed25519, no, der, EncryptedPrivateKeyInfo),
+ENCODER_w_structure("SLH-DSA-SHAKE-128s-Ed25519", slh_dsa_hybrid_shake_128s_ed25519, no, der, EncryptedPrivateKeyInfo),
+ENCODER_w_structure("SLH-DSA-SHA2-128s-Ed25519", slh_dsa_hybrid_sha2_128s_ed25519, no, pem, EncryptedPrivateKeyInfo),
+ENCODER_w_structure("SLH-DSA-SHA2-128f-Ed25519", slh_dsa_hybrid_sha2_128f_ed25519, no, pem, EncryptedPrivateKeyInfo),
+ENCODER_w_structure("SLH-DSA-SHAKE-128s-Ed25519", slh_dsa_hybrid_shake_128s_ed25519, no, pem, EncryptedPrivateKeyInfo),
+ENCODER_w_structure("SLH-DSA-SHA2-128s-Ed25519", slh_dsa_hybrid_sha2_128s_ed25519, no, der, PrivateKeyInfo),
+ENCODER_w_structure("SLH-DSA-SHA2-128f-Ed25519", slh_dsa_hybrid_sha2_128f_ed25519, no, der, PrivateKeyInfo),
+ENCODER_w_structure("SLH-DSA-SHAKE-128s-Ed25519", slh_dsa_hybrid_shake_128s_ed25519, no, der, PrivateKeyInfo),
+ENCODER_w_structure("SLH-DSA-SHA2-128s-Ed25519", slh_dsa_hybrid_sha2_128s_ed25519, no, pem, PrivateKeyInfo),
+ENCODER_w_structure("SLH-DSA-SHA2-128f-Ed25519", slh_dsa_hybrid_sha2_128f_ed25519, no, pem, PrivateKeyInfo),
+ENCODER_w_structure("SLH-DSA-SHAKE-128s-Ed25519", slh_dsa_hybrid_shake_128s_ed25519, no, pem, PrivateKeyInfo),
+ENCODER_w_structure("SLH-DSA-SHA2-128s-Ed25519", slh_dsa_hybrid_sha2_128s_ed25519, no, der, SubjectPublicKeyInfo),
+ENCODER_w_structure("SLH-DSA-SHA2-128f-Ed25519", slh_dsa_hybrid_sha2_128f_ed25519, no, der, SubjectPublicKeyInfo),
+ENCODER_w_structure("SLH-DSA-SHAKE-128s-Ed25519", slh_dsa_hybrid_shake_128s_ed25519, no, der, SubjectPublicKeyInfo),
+ENCODER_w_structure("SLH-DSA-SHA2-128s-Ed25519", slh_dsa_hybrid_sha2_128s_ed25519, no, pem, SubjectPublicKeyInfo),
+ENCODER_w_structure("SLH-DSA-SHA2-128f-Ed25519", slh_dsa_hybrid_sha2_128f_ed25519, no, pem, SubjectPublicKeyInfo),
+ENCODER_w_structure("SLH-DSA-SHAKE-128s-Ed25519", slh_dsa_hybrid_shake_128s_ed25519, no, pem, SubjectPublicKeyInfo),
+#endif
+#if !defined(OPENSSL_NO_EC)
+ENCODER_w_structure("SLH-DSA-SHA2-128s-ECDSA-P256", slh_dsa_hybrid_sha2_128s_ecdsa_p256, no, der, EncryptedPrivateKeyInfo),
+ENCODER_w_structure("SLH-DSA-SHA2-128f-ECDSA-P256", slh_dsa_hybrid_sha2_128f_ecdsa_p256, no, der, EncryptedPrivateKeyInfo),
+ENCODER_w_structure("SLH-DSA-SHA2-192s-ECDSA-P384", slh_dsa_hybrid_sha2_192s_ecdsa_p384, no, der, EncryptedPrivateKeyInfo),
+ENCODER_w_structure("SLH-DSA-SHA2-128s-ECDSA-P256", slh_dsa_hybrid_sha2_128s_ecdsa_p256, no, pem, EncryptedPrivateKeyInfo),
+ENCODER_w_structure("SLH-DSA-SHA2-128f-ECDSA-P256", slh_dsa_hybrid_sha2_128f_ecdsa_p256, no, pem, EncryptedPrivateKeyInfo),
+ENCODER_w_structure("SLH-DSA-SHA2-192s-ECDSA-P384", slh_dsa_hybrid_sha2_192s_ecdsa_p384, no, pem, EncryptedPrivateKeyInfo),
+ENCODER_w_structure("SLH-DSA-SHA2-128s-ECDSA-P256", slh_dsa_hybrid_sha2_128s_ecdsa_p256, no, der, PrivateKeyInfo),
+ENCODER_w_structure("SLH-DSA-SHA2-128f-ECDSA-P256", slh_dsa_hybrid_sha2_128f_ecdsa_p256, no, der, PrivateKeyInfo),
+ENCODER_w_structure("SLH-DSA-SHA2-192s-ECDSA-P384", slh_dsa_hybrid_sha2_192s_ecdsa_p384, no, der, PrivateKeyInfo),
+ENCODER_w_structure("SLH-DSA-SHA2-128s-ECDSA-P256", slh_dsa_hybrid_sha2_128s_ecdsa_p256, no, pem, PrivateKeyInfo),
+ENCODER_w_structure("SLH-DSA-SHA2-128f-ECDSA-P256", slh_dsa_hybrid_sha2_128f_ecdsa_p256, no, pem, PrivateKeyInfo),
+ENCODER_w_structure("SLH-DSA-SHA2-192s-ECDSA-P384", slh_dsa_hybrid_sha2_192s_ecdsa_p384, no, pem, PrivateKeyInfo),
+ENCODER_w_structure("SLH-DSA-SHA2-128s-ECDSA-P256", slh_dsa_hybrid_sha2_128s_ecdsa_p256, no, der, SubjectPublicKeyInfo),
+ENCODER_w_structure("SLH-DSA-SHA2-128f-ECDSA-P256", slh_dsa_hybrid_sha2_128f_ecdsa_p256, no, der, SubjectPublicKeyInfo),
+ENCODER_w_structure("SLH-DSA-SHA2-192s-ECDSA-P384", slh_dsa_hybrid_sha2_192s_ecdsa_p384, no, der, SubjectPublicKeyInfo),
+ENCODER_w_structure("SLH-DSA-SHA2-128s-ECDSA-P256", slh_dsa_hybrid_sha2_128s_ecdsa_p256, no, pem, SubjectPublicKeyInfo),
+ENCODER_w_structure("SLH-DSA-SHA2-128f-ECDSA-P256", slh_dsa_hybrid_sha2_128f_ecdsa_p256, no, pem, SubjectPublicKeyInfo),
+ENCODER_w_structure("SLH-DSA-SHA2-192s-ECDSA-P384", slh_dsa_hybrid_sha2_192s_ecdsa_p384, no, pem, SubjectPublicKeyInfo),
+#endif
 #endif
 
 #ifndef OPENSSL_NO_ML_KEM

@@ -1,0 +1,18 @@
+-- Copyright 2026 The OpenSSL Project Authors. All Rights Reserved.
+--
+-- Licensed under the Apache License 2.0 (the "License").  You may not use
+-- this file except in compliance with the License.  You can obtain a copy
+-- in the file LICENSE in the source distribution or at
+-- https://www.openssl.org/source/license.html
+--
+-- Private/experimental composite SLH-DSA OID arc under RFC 5612 documentation
+-- PEN 1.3.6.1.4.1.32473, subtree 205 (FIPS 205).
+
+slhDsaHybridAlgs OBJECT IDENTIFIER ::= { 1 3 6 1 4 1 32473 205 }
+
+id-SLH-DSA-SHA2-128s-Ed25519    OBJECT IDENTIFIER ::= { slhDsaHybridAlgs 1 }
+id-SLH-DSA-SHA2-128f-Ed25519    OBJECT IDENTIFIER ::= { slhDsaHybridAlgs 2 }
+id-SLH-DSA-SHA2-128s-ECDSA-P256 OBJECT IDENTIFIER ::= { slhDsaHybridAlgs 3 }
+id-SLH-DSA-SHA2-128f-ECDSA-P256 OBJECT IDENTIFIER ::= { slhDsaHybridAlgs 4 }
+id-SLH-DSA-SHAKE-128s-Ed25519   OBJECT IDENTIFIER ::= { slhDsaHybridAlgs 5 }
+id-SLH-DSA-SHA2-192s-ECDSA-P384 OBJECT IDENTIFIER ::= { slhDsaHybridAlgs 6 }

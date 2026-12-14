@@ -554,6 +554,28 @@ static const OSSL_ALGORITHM deflt_signature[] = {
         ossl_slh_dsa_shake_256s_signature_functions, PROV_DESCS_SLH_DSA_SHAKE_256S },
     { PROV_NAMES_SLH_DSA_SHAKE_256F, "provider=default",
         ossl_slh_dsa_shake_256f_signature_functions, PROV_DESCS_SLH_DSA_SHAKE_256F },
+#if !defined(OPENSSL_NO_ECX)
+    { PROV_NAMES_SLH_DSA_SHA2_128S_ED25519, "provider=default",
+        ossl_slh_dsa_hybrid_sha2_128s_ed25519_signature_functions,
+        PROV_DESCS_SLH_DSA_SHA2_128S_ED25519 },
+    { PROV_NAMES_SLH_DSA_SHA2_128F_ED25519, "provider=default",
+        ossl_slh_dsa_hybrid_sha2_128f_ed25519_signature_functions,
+        PROV_DESCS_SLH_DSA_SHA2_128F_ED25519 },
+    { PROV_NAMES_SLH_DSA_SHAKE_128S_ED25519, "provider=default",
+        ossl_slh_dsa_hybrid_shake_128s_ed25519_signature_functions,
+        PROV_DESCS_SLH_DSA_SHAKE_128S_ED25519 },
+#endif
+#if !defined(OPENSSL_NO_EC)
+    { PROV_NAMES_SLH_DSA_SHA2_128S_ECDSA_P256, "provider=default",
+        ossl_slh_dsa_hybrid_sha2_128s_ecdsa_p256_signature_functions,
+        PROV_DESCS_SLH_DSA_SHA2_128S_ECDSA_P256 },
+    { PROV_NAMES_SLH_DSA_SHA2_128F_ECDSA_P256, "provider=default",
+        ossl_slh_dsa_hybrid_sha2_128f_ecdsa_p256_signature_functions,
+        PROV_DESCS_SLH_DSA_SHA2_128F_ECDSA_P256 },
+    { PROV_NAMES_SLH_DSA_SHA2_192S_ECDSA_P384, "provider=default",
+        ossl_slh_dsa_hybrid_sha2_192s_ecdsa_p384_signature_functions,
+        PROV_DESCS_SLH_DSA_SHA2_192S_ECDSA_P384 },
+#endif
 #endif /* OPENSSL_NO_SLH_DSA */
     { NULL, NULL, NULL }
 };
@@ -592,6 +614,10 @@ static const OSSL_ALGORITHM deflt_asym_kem[] = {
 #if !defined(OPENSSL_NO_SM2)
     { PROV_NAMES_curveSM2MLKEM768, "provider=default", ossl_mlx_kem_asym_kem_functions },
 #endif
+#endif
+    { PROV_NAMES_SNTRUP761, "provider=default", ossl_sntrup761_asym_kem_functions },
+#if !defined(OPENSSL_NO_ECX)
+    { PROV_NAMES_X25519SNTRUP761, "provider=default", ossl_x25519sntrup761_asym_kem_functions },
 #endif
     { NULL, NULL, NULL }
 };
@@ -693,6 +719,12 @@ static const OSSL_ALGORITHM deflt_keymgmt[] = {
         PROV_DESCS_curveSM2MLKEM768 },
 #endif
 #endif
+    { PROV_NAMES_SNTRUP761, "provider=default", ossl_sntrup761_keymgmt_functions,
+        PROV_DESCS_SNTRUP761 },
+#if !defined(OPENSSL_NO_ECX)
+    { PROV_NAMES_X25519SNTRUP761, "provider=default", ossl_x25519sntrup761_keymgmt_functions,
+        PROV_DESCS_X25519SNTRUP761 },
+#endif
 #ifndef OPENSSL_NO_SLH_DSA
     { PROV_NAMES_SLH_DSA_SHA2_128S, "provider=default", ossl_slh_dsa_sha2_128s_keymgmt_functions,
         PROV_DESCS_SLH_DSA_SHA2_128S },
@@ -718,6 +750,28 @@ static const OSSL_ALGORITHM deflt_keymgmt[] = {
         PROV_DESCS_SLH_DSA_SHAKE_256S },
     { PROV_NAMES_SLH_DSA_SHAKE_256F, "provider=default", ossl_slh_dsa_shake_256f_keymgmt_functions,
         PROV_DESCS_SLH_DSA_SHAKE_256F },
+#if !defined(OPENSSL_NO_ECX)
+    { PROV_NAMES_SLH_DSA_SHA2_128S_ED25519, "provider=default",
+        ossl_slh_dsa_hybrid_sha2_128s_ed25519_keymgmt_functions,
+        PROV_DESCS_SLH_DSA_SHA2_128S_ED25519 },
+    { PROV_NAMES_SLH_DSA_SHA2_128F_ED25519, "provider=default",
+        ossl_slh_dsa_hybrid_sha2_128f_ed25519_keymgmt_functions,
+        PROV_DESCS_SLH_DSA_SHA2_128F_ED25519 },
+    { PROV_NAMES_SLH_DSA_SHAKE_128S_ED25519, "provider=default",
+        ossl_slh_dsa_hybrid_shake_128s_ed25519_keymgmt_functions,
+        PROV_DESCS_SLH_DSA_SHAKE_128S_ED25519 },
+#endif
+#if !defined(OPENSSL_NO_EC)
+    { PROV_NAMES_SLH_DSA_SHA2_128S_ECDSA_P256, "provider=default",
+        ossl_slh_dsa_hybrid_sha2_128s_ecdsa_p256_keymgmt_functions,
+        PROV_DESCS_SLH_DSA_SHA2_128S_ECDSA_P256 },
+    { PROV_NAMES_SLH_DSA_SHA2_128F_ECDSA_P256, "provider=default",
+        ossl_slh_dsa_hybrid_sha2_128f_ecdsa_p256_keymgmt_functions,
+        PROV_DESCS_SLH_DSA_SHA2_128F_ECDSA_P256 },
+    { PROV_NAMES_SLH_DSA_SHA2_192S_ECDSA_P384, "provider=default",
+        ossl_slh_dsa_hybrid_sha2_192s_ecdsa_p384_keymgmt_functions,
+        PROV_DESCS_SLH_DSA_SHA2_192S_ECDSA_P384 },
+#endif
 #endif /* OPENSSL_NO_SLH_DSA */
     { NULL, NULL, NULL }
 };

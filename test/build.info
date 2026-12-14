@@ -346,6 +346,13 @@ IF[{- !$disabled{tests} -}]
     SOURCE[slh_dsa_test]=slh_dsa_test.c
     INCLUDE[slh_dsa_test]=../include ../apps/include
     DEPEND[slh_dsa_test]=../libcrypto.a libtestutil.a
+
+    IF[{- !$disabled{ec} && !$disabled{ecx} -}]
+      PROGRAMS{noinst}=pqc_hybrid_slhdsa_sntrup761_test
+      SOURCE[pqc_hybrid_slhdsa_sntrup761_test]=pqc_hybrid_slhdsa_sntrup761_test.c
+      INCLUDE[pqc_hybrid_slhdsa_sntrup761_test]=../include ../apps/include
+      DEPEND[pqc_hybrid_slhdsa_sntrup761_test]=../libcrypto ../libssl libtestutil.a
+    ENDIF
   ENDIF
   
   IF[{- !$disabled{'deprecated-3.0'} -}]

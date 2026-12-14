@@ -24,3 +24,5 @@ IF[{- !$disabled{'ml-kem'} -}]
 ENDIF
 
 SOURCE[$TEMPLATE_KEM_GOAL]=template_kem.c
+
+SOURCE[../../libdefault.a]=sntrup761_kem.c

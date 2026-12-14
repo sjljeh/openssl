@@ -108,6 +108,22 @@ DECODER_w_structure("SLH-DSA-SHAKE-192s", der, SubjectPublicKeyInfo, slh_dsa_sha
 DECODER_w_structure("SLH-DSA-SHAKE-192f", der, SubjectPublicKeyInfo, slh_dsa_shake_192f, yes, "SPKItoSLH-DSA-SHAKE-192f"),
 DECODER_w_structure("SLH-DSA-SHAKE-256s", der, SubjectPublicKeyInfo, slh_dsa_shake_256s, yes, "SPKItoSLH-DSA-SHAKE-256s"),
 DECODER_w_structure("SLH-DSA-SHAKE-256f", der, SubjectPublicKeyInfo, slh_dsa_shake_256f, yes, "SPKItoSLH-DSA-SHAKE-256f"),
+#if !defined(OPENSSL_NO_ECX)
+DECODER_w_structure("SLH-DSA-SHA2-128s-Ed25519", der, PrivateKeyInfo, slh_dsa_hybrid_sha2_128s_ed25519, no, "PKItoSLH-DSA-SHA2-128s-Ed25519"),
+DECODER_w_structure("SLH-DSA-SHA2-128f-Ed25519", der, PrivateKeyInfo, slh_dsa_hybrid_sha2_128f_ed25519, no, "PKItoSLH-DSA-SHA2-128f-Ed25519"),
+DECODER_w_structure("SLH-DSA-SHAKE-128s-Ed25519", der, PrivateKeyInfo, slh_dsa_hybrid_shake_128s_ed25519, no, "PKItoSLH-DSA-SHAKE-128s-Ed25519"),
+DECODER_w_structure("SLH-DSA-SHA2-128s-Ed25519", der, SubjectPublicKeyInfo, slh_dsa_hybrid_sha2_128s_ed25519, no, "SPKItoSLH-DSA-SHA2-128s-Ed25519"),
+DECODER_w_structure("SLH-DSA-SHA2-128f-Ed25519", der, SubjectPublicKeyInfo, slh_dsa_hybrid_sha2_128f_ed25519, no, "SPKItoSLH-DSA-SHA2-128f-Ed25519"),
+DECODER_w_structure("SLH-DSA-SHAKE-128s-Ed25519", der, SubjectPublicKeyInfo, slh_dsa_hybrid_shake_128s_ed25519, no, "SPKItoSLH-DSA-SHAKE-128s-Ed25519"),
+#endif
+#if !defined(OPENSSL_NO_EC)
+DECODER_w_structure("SLH-DSA-SHA2-128s-ECDSA-P256", der, PrivateKeyInfo, slh_dsa_hybrid_sha2_128s_ecdsa_p256, no, "PKItoSLH-DSA-SHA2-128s-ECDSA-P256"),
+DECODER_w_structure("SLH-DSA-SHA2-128f-ECDSA-P256", der, PrivateKeyInfo, slh_dsa_hybrid_sha2_128f_ecdsa_p256, no, "PKItoSLH-DSA-SHA2-128f-ECDSA-P256"),
+DECODER_w_structure("SLH-DSA-SHA2-192s-ECDSA-P384", der, PrivateKeyInfo, slh_dsa_hybrid_sha2_192s_ecdsa_p384, no, "PKItoSLH-DSA-SHA2-192s-ECDSA-P384"),
+DECODER_w_structure("SLH-DSA-SHA2-128s-ECDSA-P256", der, SubjectPublicKeyInfo, slh_dsa_hybrid_sha2_128s_ecdsa_p256, no, "SPKItoSLH-DSA-SHA2-128s-ECDSA-P256"),
+DECODER_w_structure("SLH-DSA-SHA2-128f-ECDSA-P256", der, SubjectPublicKeyInfo, slh_dsa_hybrid_sha2_128f_ecdsa_p256, no, "SPKItoSLH-DSA-SHA2-128f-ECDSA-P256"),
+DECODER_w_structure("SLH-DSA-SHA2-192s-ECDSA-P384", der, SubjectPublicKeyInfo, slh_dsa_hybrid_sha2_192s_ecdsa_p384, no, "SPKItoSLH-DSA-SHA2-192s-ECDSA-P384"),
+#endif
 #endif /* OPENSSL_NO_SLH_DSA */
 DECODER_w_structure("RSA", der, PrivateKeyInfo, rsa, yes, "PKItoRSA-DER"),
 DECODER_w_structure("RSA", der, SubjectPublicKeyInfo, rsa, yes, "SPKItoRSA-DER"),

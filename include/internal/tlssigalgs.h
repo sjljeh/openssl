@@ -62,6 +62,14 @@
 #define TLSEXT_SIGALG_slhdsa_shake_256s 0x091b
 #define TLSEXT_SIGALG_slhdsa_shake_256f 0x091c
 
+/* Private-use TLS 1.3 composite SLH-DSA SignatureSchemes (RFC 8446 0xFE00..0xFFFF) */
+#define TLSEXT_SIGALG_slhdsa_sha2_128s_ed25519 0xfe41
+#define TLSEXT_SIGALG_slhdsa_sha2_128f_ed25519 0xfe42
+#define TLSEXT_SIGALG_slhdsa_sha2_128s_ecdsa_p256 0xfe43
+#define TLSEXT_SIGALG_slhdsa_sha2_128f_ecdsa_p256 0xfe44
+#define TLSEXT_SIGALG_slhdsa_shake_128s_ed25519 0xfe45
+#define TLSEXT_SIGALG_slhdsa_sha2_192s_ecdsa_p384 0xfe46
+
 /* Sigalgs names */
 #define TLSEXT_SIGALG_ecdsa_secp256r1_sha256_name "ecdsa_secp256r1_sha256"
 #define TLSEXT_SIGALG_ecdsa_secp384r1_sha384_name "ecdsa_secp384r1_sha384"
@@ -117,5 +125,11 @@
 #define TLSEXT_SIGALG_slhdsa_shake_192f_name "slhdsa_shake_192f"
 #define TLSEXT_SIGALG_slhdsa_shake_256s_name "slhdsa_shake_256s"
 #define TLSEXT_SIGALG_slhdsa_shake_256f_name "slhdsa_shake_256f"
+#define TLSEXT_SIGALG_slhdsa_sha2_128s_ed25519_name "slhdsa_sha2_128s_ed25519"
+#define TLSEXT_SIGALG_slhdsa_sha2_128f_ed25519_name "slhdsa_sha2_128f_ed25519"
+#define TLSEXT_SIGALG_slhdsa_sha2_128s_ecdsa_p256_name "slhdsa_sha2_128s_ecdsa_p256"
+#define TLSEXT_SIGALG_slhdsa_sha2_128f_ecdsa_p256_name "slhdsa_sha2_128f_ecdsa_p256"
+#define TLSEXT_SIGALG_slhdsa_shake_128s_ed25519_name "slhdsa_shake_128s_ed25519"
+#define TLSEXT_SIGALG_slhdsa_sha2_192s_ecdsa_p384_name "slhdsa_sha2_192s_ecdsa_p384"
 
 #endif

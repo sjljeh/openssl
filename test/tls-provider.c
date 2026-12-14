@@ -3230,6 +3230,10 @@ retry:
     id %= 65279 - NUM_DUMMY_GROUPS - 65024;
     id += 65024;
 
+    /* Avoid colliding with default-provider private-use PQ hybrid codepoints */
+    if (id == 0xFE30 || (id >= 0xFE41 && id <= 0xFE46))
+        goto retry;
+
     /* Ensure we did not already issue this id */
     for (i = 0; i < in_mem; i++)
         if (mem[i] == id)

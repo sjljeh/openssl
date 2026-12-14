@@ -125,6 +125,20 @@ IF[{- !$disabled{'slh-dsa'} -}]
   DEPEND[${DER_SLH_DSA_AUX/.c/.o}]=$DER_SLH_DSA_H
   GENERATE[$DER_SLH_DSA_H]=$INCDIR/der_slh_dsa.h.in
   DEPEND[$DER_SLH_DSA_H]=oids_to_c.pm SLH_DSA.asn1
+
+  IF[{- !$disabled{ec} || !$disabled{ecx} -}]
+    $DER_SLH_DSA_HYB_H=$INCDIR/der_slh_dsa_hybrid.h
+    $DER_SLH_DSA_HYB_GEN=der_slh_dsa_hybrid_gen.c
+    $DER_SLH_DSA_HYB_AUX=der_slh_dsa_hybrid_key.c
+
+    GENERATE[$DER_SLH_DSA_HYB_GEN]=der_slh_dsa_hybrid_gen.c.in
+    DEPEND[$DER_SLH_DSA_HYB_GEN]=oids_to_c.pm SLH_DSA_HYBRID.asn1
+
+    DEPEND[${DER_SLH_DSA_HYB_GEN/.c/.o}]=$DER_SLH_DSA_HYB_H
+    DEPEND[${DER_SLH_DSA_HYB_AUX/.c/.o}]=$DER_SLH_DSA_HYB_H
+    GENERATE[$DER_SLH_DSA_HYB_H]=$INCDIR/der_slh_dsa_hybrid.h.in
+    DEPEND[$DER_SLH_DSA_HYB_H]=oids_to_c.pm SLH_DSA_HYBRID.asn1
+  ENDIF
 ENDIF
 
 #----- HKDF
@@ -163,6 +177,9 @@ ENDIF
 
 IF[{- !$disabled{'slh-dsa'} -}]
   $COMMON = $COMMON $DER_SLH_DSA_GEN $DER_SLH_DSA_AUX
+  IF[{- !$disabled{ec} || !$disabled{ecx} -}]
+    $NONFIPS = $NONFIPS $DER_SLH_DSA_HYB_GEN $DER_SLH_DSA_HYB_AUX
+  ENDIF
 ENDIF
 
 SOURCE[../../libcommon.a]= $COMMON

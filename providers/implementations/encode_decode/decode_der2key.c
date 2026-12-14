@@ -35,6 +35,7 @@
 #include "crypto/rsa.h"
 #include "crypto/ml_dsa.h"
 #include "crypto/slh_dsa.h"
+#include "crypto/slh_dsa_hybrid.h"
 #include "crypto/x509.h"
 #include "crypto/ml_kem.h"
 #include "openssl/obj_mac.h"
@@ -912,6 +913,171 @@ err:
 #define slh_dsa_shake_256f_free slh_dsa_free_key
 #define slh_dsa_shake_256f_check NULL
 #define slh_dsa_shake_256f_adjust NULL
+
+#if !defined(OPENSSL_NO_EC) || !defined(OPENSSL_NO_ECX)
+static void slh_dsa_hybrid_free_key(void *key)
+{
+    ossl_slh_dsa_hybrid_key_free((SLH_DSA_HYBRID_KEY *)key);
+}
+
+static void *slh_dsa_hybrid_d2i_PKCS8(const unsigned char **der, long der_len,
+                                      struct der2key_ctx_st *ctx)
+{
+    OSSL_LIB_CTX *libctx = PROV_LIBCTX_OF(ctx->provctx);
+    SLH_DSA_HYBRID_KEY *key = NULL, *ret = NULL;
+    PKCS8_PRIV_KEY_INFO *p8inf = NULL;
+    const unsigned char *pder = *der;
+    const unsigned char *p;
+    const X509_ALGOR *alg = NULL;
+    int plen, ptype;
+
+    if ((p8inf = d2i_PKCS8_PRIV_KEY_INFO(NULL, &pder, der_len)) == NULL
+        || pder != *der + der_len
+        || !PKCS8_pkey_get0(NULL, &p, &plen, &alg, p8inf))
+        goto end;
+
+    if (OBJ_obj2nid(alg->algorithm) != ctx->desc->evp_type)
+        goto end;
+    if ((X509_ALGOR_get0(NULL, &ptype, NULL, alg), ptype != V_ASN1_UNDEF)) {
+        ERR_raise_data(ERR_LIB_PROV, PROV_R_UNEXPECTED_KEY_PARAMETERS,
+                       "unexpected parameters with a PKCS#8 %s private key",
+                       ctx->desc->keytype_name);
+        goto end;
+    }
+    if (plen <= 0)
+        goto end;
+    key = ossl_slh_dsa_hybrid_key_new(libctx, ctx->propq, ctx->desc->keytype_name);
+    if (key == NULL)
+        goto end;
+    if (!ossl_slh_dsa_hybrid_set_priv(key, p, (size_t)plen))
+        goto end;
+    *der = pder;
+    ret = key;
+end:
+    PKCS8_PRIV_KEY_INFO_free(p8inf);
+    if (ret == NULL)
+        ossl_slh_dsa_hybrid_key_free(key);
+    return ret;
+}
+
+static void *slh_dsa_hybrid_d2i_PUBKEY(const uint8_t **der, long der_len,
+                                       struct der2key_ctx_st *ctx)
+{
+    int ok = 0;
+    OSSL_LIB_CTX *libctx = PROV_LIBCTX_OF(ctx->provctx);
+    SLH_DSA_HYBRID_KEY *ret = NULL;
+    BARE_PUBKEY *spki = NULL;
+    const uint8_t *end = *der;
+
+    ret = ossl_slh_dsa_hybrid_key_new(libctx, ctx->propq, ctx->desc->keytype_name);
+    if (ret == NULL)
+        return NULL;
+
+    if ((spki = OPENSSL_zalloc(sizeof(*spki))) == NULL)
+        goto err;
+
+    if (ASN1_item_d2i_ex((ASN1_VALUE **)&spki, &end, der_len,
+                         ASN1_ITEM_rptr(BARE_PUBKEY), NULL, NULL) == NULL) {
+        ERR_raise_data(ERR_LIB_PROV, PROV_R_BAD_ENCODING,
+                       "malformed %s public key ASN.1 encoding",
+                       ossl_slh_dsa_hybrid_key_get_name(ret));
+        goto err;
+    }
+
+    if ((spki->pubkey->flags & 0x7) != 0 || end != *der + der_len) {
+        ERR_raise_data(ERR_LIB_PROV, PROV_R_BAD_ENCODING,
+                       "malformed %s public key ASN.1 encoding",
+                       ossl_slh_dsa_hybrid_key_get_name(ret));
+        goto err;
+    }
+    if (OBJ_cmp(OBJ_nid2obj(ctx->desc->evp_type), spki->algor.oid) != 0) {
+        ERR_raise_data(ERR_LIB_PROV, PROV_R_BAD_ENCODING,
+                       "unexpected algorithm OID for %s public key",
+                       ossl_slh_dsa_hybrid_key_get_name(ret));
+        goto err;
+    }
+    if (!ossl_slh_dsa_hybrid_set_pub(ret, spki->pubkey->data,
+                                     (size_t)spki->pubkey->length)) {
+        ERR_raise_data(ERR_LIB_PROV, PROV_R_BAD_ENCODING,
+                       "failed to parse %s public key from input data",
+                       ossl_slh_dsa_hybrid_key_get_name(ret));
+        goto err;
+    }
+    *der = end;
+    ok = 1;
+err:
+    if (spki != NULL) {
+        ASN1_OBJECT_free(spki->algor.oid);
+        ASN1_BIT_STRING_free(spki->pubkey);
+        OPENSSL_free(spki);
+    }
+    if (!ok) {
+        ossl_slh_dsa_hybrid_key_free(ret);
+        ret = NULL;
+    }
+    return ret;
+}
+#endif /* !defined(OPENSSL_NO_EC) || !defined(OPENSSL_NO_ECX) */
+
+#define slh_dsa_hybrid_sha2_128s_ed25519_evp_type EVP_PKEY_SLH_DSA_SHA2_128S_ED25519
+#define slh_dsa_hybrid_sha2_128s_ed25519_d2i_private_key NULL
+#define slh_dsa_hybrid_sha2_128s_ed25519_d2i_public_key NULL
+#define slh_dsa_hybrid_sha2_128s_ed25519_d2i_key_params NULL
+#define slh_dsa_hybrid_sha2_128s_ed25519_d2i_PKCS8 slh_dsa_hybrid_d2i_PKCS8
+#define slh_dsa_hybrid_sha2_128s_ed25519_d2i_PUBKEY slh_dsa_hybrid_d2i_PUBKEY
+#define slh_dsa_hybrid_sha2_128s_ed25519_free slh_dsa_hybrid_free_key
+#define slh_dsa_hybrid_sha2_128s_ed25519_check NULL
+#define slh_dsa_hybrid_sha2_128s_ed25519_adjust NULL
+
+#define slh_dsa_hybrid_sha2_128f_ed25519_evp_type EVP_PKEY_SLH_DSA_SHA2_128F_ED25519
+#define slh_dsa_hybrid_sha2_128f_ed25519_d2i_private_key NULL
+#define slh_dsa_hybrid_sha2_128f_ed25519_d2i_public_key NULL
+#define slh_dsa_hybrid_sha2_128f_ed25519_d2i_key_params NULL
+#define slh_dsa_hybrid_sha2_128f_ed25519_d2i_PKCS8 slh_dsa_hybrid_d2i_PKCS8
+#define slh_dsa_hybrid_sha2_128f_ed25519_d2i_PUBKEY slh_dsa_hybrid_d2i_PUBKEY
+#define slh_dsa_hybrid_sha2_128f_ed25519_free slh_dsa_hybrid_free_key
+#define slh_dsa_hybrid_sha2_128f_ed25519_check NULL
+#define slh_dsa_hybrid_sha2_128f_ed25519_adjust NULL
+
+#define slh_dsa_hybrid_sha2_128s_ecdsa_p256_evp_type EVP_PKEY_SLH_DSA_SHA2_128S_ECDSA_P256
+#define slh_dsa_hybrid_sha2_128s_ecdsa_p256_d2i_private_key NULL
+#define slh_dsa_hybrid_sha2_128s_ecdsa_p256_d2i_public_key NULL
+#define slh_dsa_hybrid_sha2_128s_ecdsa_p256_d2i_key_params NULL
+#define slh_dsa_hybrid_sha2_128s_ecdsa_p256_d2i_PKCS8 slh_dsa_hybrid_d2i_PKCS8
+#define slh_dsa_hybrid_sha2_128s_ecdsa_p256_d2i_PUBKEY slh_dsa_hybrid_d2i_PUBKEY
+#define slh_dsa_hybrid_sha2_128s_ecdsa_p256_free slh_dsa_hybrid_free_key
+#define slh_dsa_hybrid_sha2_128s_ecdsa_p256_check NULL
+#define slh_dsa_hybrid_sha2_128s_ecdsa_p256_adjust NULL
+
+#define slh_dsa_hybrid_sha2_128f_ecdsa_p256_evp_type EVP_PKEY_SLH_DSA_SHA2_128F_ECDSA_P256
+#define slh_dsa_hybrid_sha2_128f_ecdsa_p256_d2i_private_key NULL
+#define slh_dsa_hybrid_sha2_128f_ecdsa_p256_d2i_public_key NULL
+#define slh_dsa_hybrid_sha2_128f_ecdsa_p256_d2i_key_params NULL
+#define slh_dsa_hybrid_sha2_128f_ecdsa_p256_d2i_PKCS8 slh_dsa_hybrid_d2i_PKCS8
+#define slh_dsa_hybrid_sha2_128f_ecdsa_p256_d2i_PUBKEY slh_dsa_hybrid_d2i_PUBKEY
+#define slh_dsa_hybrid_sha2_128f_ecdsa_p256_free slh_dsa_hybrid_free_key
+#define slh_dsa_hybrid_sha2_128f_ecdsa_p256_check NULL
+#define slh_dsa_hybrid_sha2_128f_ecdsa_p256_adjust NULL
+
+#define slh_dsa_hybrid_shake_128s_ed25519_evp_type EVP_PKEY_SLH_DSA_SHAKE_128S_ED25519
+#define slh_dsa_hybrid_shake_128s_ed25519_d2i_private_key NULL
+#define slh_dsa_hybrid_shake_128s_ed25519_d2i_public_key NULL
+#define slh_dsa_hybrid_shake_128s_ed25519_d2i_key_params NULL
+#define slh_dsa_hybrid_shake_128s_ed25519_d2i_PKCS8 slh_dsa_hybrid_d2i_PKCS8
+#define slh_dsa_hybrid_shake_128s_ed25519_d2i_PUBKEY slh_dsa_hybrid_d2i_PUBKEY
+#define slh_dsa_hybrid_shake_128s_ed25519_free slh_dsa_hybrid_free_key
+#define slh_dsa_hybrid_shake_128s_ed25519_check NULL
+#define slh_dsa_hybrid_shake_128s_ed25519_adjust NULL
+
+#define slh_dsa_hybrid_sha2_192s_ecdsa_p384_evp_type EVP_PKEY_SLH_DSA_SHA2_192S_ECDSA_P384
+#define slh_dsa_hybrid_sha2_192s_ecdsa_p384_d2i_private_key NULL
+#define slh_dsa_hybrid_sha2_192s_ecdsa_p384_d2i_public_key NULL
+#define slh_dsa_hybrid_sha2_192s_ecdsa_p384_d2i_key_params NULL
+#define slh_dsa_hybrid_sha2_192s_ecdsa_p384_d2i_PKCS8 slh_dsa_hybrid_d2i_PKCS8
+#define slh_dsa_hybrid_sha2_192s_ecdsa_p384_d2i_PUBKEY slh_dsa_hybrid_d2i_PUBKEY
+#define slh_dsa_hybrid_sha2_192s_ecdsa_p384_free slh_dsa_hybrid_free_key
+#define slh_dsa_hybrid_sha2_192s_ecdsa_p384_check NULL
+#define slh_dsa_hybrid_sha2_192s_ecdsa_p384_adjust NULL
 #endif /* OPENSSL_NO_SLH_DSA */
 
 /* ---------------------------------------------------------------------- */
@@ -1353,6 +1519,22 @@ MAKE_DECODER("SLH-DSA-SHAKE-192s", slh_dsa_shake_192s, slh_dsa, SubjectPublicKey
 MAKE_DECODER("SLH-DSA-SHAKE-192f", slh_dsa_shake_192f, slh_dsa, SubjectPublicKeyInfo);
 MAKE_DECODER("SLH-DSA-SHAKE-256s", slh_dsa_shake_256s, slh_dsa, SubjectPublicKeyInfo);
 MAKE_DECODER("SLH-DSA-SHAKE-256f", slh_dsa_shake_256f, slh_dsa, SubjectPublicKeyInfo);
+#if !defined(OPENSSL_NO_ECX)
+MAKE_DECODER("SLH-DSA-SHA2-128s-Ed25519", slh_dsa_hybrid_sha2_128s_ed25519, slh_dsa_hybrid, PrivateKeyInfo);
+MAKE_DECODER("SLH-DSA-SHA2-128f-Ed25519", slh_dsa_hybrid_sha2_128f_ed25519, slh_dsa_hybrid, PrivateKeyInfo);
+MAKE_DECODER("SLH-DSA-SHAKE-128s-Ed25519", slh_dsa_hybrid_shake_128s_ed25519, slh_dsa_hybrid, PrivateKeyInfo);
+MAKE_DECODER("SLH-DSA-SHA2-128s-Ed25519", slh_dsa_hybrid_sha2_128s_ed25519, slh_dsa_hybrid, SubjectPublicKeyInfo);
+MAKE_DECODER("SLH-DSA-SHA2-128f-Ed25519", slh_dsa_hybrid_sha2_128f_ed25519, slh_dsa_hybrid, SubjectPublicKeyInfo);
+MAKE_DECODER("SLH-DSA-SHAKE-128s-Ed25519", slh_dsa_hybrid_shake_128s_ed25519, slh_dsa_hybrid, SubjectPublicKeyInfo);
+#endif
+#if !defined(OPENSSL_NO_EC)
+MAKE_DECODER("SLH-DSA-SHA2-128s-ECDSA-P256", slh_dsa_hybrid_sha2_128s_ecdsa_p256, slh_dsa_hybrid, PrivateKeyInfo);
+MAKE_DECODER("SLH-DSA-SHA2-128f-ECDSA-P256", slh_dsa_hybrid_sha2_128f_ecdsa_p256, slh_dsa_hybrid, PrivateKeyInfo);
+MAKE_DECODER("SLH-DSA-SHA2-192s-ECDSA-P384", slh_dsa_hybrid_sha2_192s_ecdsa_p384, slh_dsa_hybrid, PrivateKeyInfo);
+MAKE_DECODER("SLH-DSA-SHA2-128s-ECDSA-P256", slh_dsa_hybrid_sha2_128s_ecdsa_p256, slh_dsa_hybrid, SubjectPublicKeyInfo);
+MAKE_DECODER("SLH-DSA-SHA2-128f-ECDSA-P256", slh_dsa_hybrid_sha2_128f_ecdsa_p256, slh_dsa_hybrid, SubjectPublicKeyInfo);
+MAKE_DECODER("SLH-DSA-SHA2-192s-ECDSA-P384", slh_dsa_hybrid_sha2_192s_ecdsa_p384, slh_dsa_hybrid, SubjectPublicKeyInfo);
+#endif
 #endif /* OPENSSL_NO_SLH_DSA */
 MAKE_DECODER("RSA", rsa, rsa, PrivateKeyInfo);
 MAKE_DECODER("RSA", rsa, rsa, SubjectPublicKeyInfo);

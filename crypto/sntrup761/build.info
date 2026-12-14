@@ -1,0 +1,5 @@
+LIBS=../../libcrypto
+
+$COMMON=sntrup761.c sntrup761_optblocker.c
+
+SOURCE[../../libcrypto]=$COMMON

@@ -20,6 +20,7 @@
 #include "prov/providercommon.h"
 #include "internal/e_os.h"
 #include "crypto/ml_kem.h"
+#include "crypto/sntrup761.h"
 
 /*
  * If none of EC, DH OR ML-KEM are available then we have no TLS-GROUP
@@ -97,6 +98,7 @@ static const TLS_GROUP_CONSTANTS group_list[] = {
     /* 46 */ { OSSL_TLS_GROUP_ID_MLKEM512X25519, ML_KEM_512_SECBITS, TLS1_3_VERSION, 0, DTLS1_3_VERSION, 0, 1 },
     /* 47 */ { OSSL_TLS_GROUP_ID_SecP256r1MLKEM512, ML_KEM_512_SECBITS, TLS1_3_VERSION, 0, DTLS1_3_VERSION, 0, 1 },
     /* 48 */ { OSSL_TLS_GROUP_ID_MLKEM1024X448, ML_KEM_1024_SECBITS, TLS1_3_VERSION, 0, DTLS1_3_VERSION, 0, 1 },
+    /* 49 */ { OSSL_TLS_GROUP_ID_X25519SNTRUP761, SNTRUP761_SECBITS, TLS1_3_VERSION, 0, DTLS1_3_VERSION, 0, 1 },
 };
 
 #define TLS_GROUP_ENTRY(tlsname, realname, algorithm, idx)              \
@@ -166,6 +168,10 @@ static const OSSL_PARAM param_group_list[][11] = {
 #endif
 #endif
 #ifndef FIPS_MODULE
+#if !defined(OPENSSL_NO_ECX)
+    TLS_GROUP_ENTRY("X25519SNTRUP761", "", "X25519SNTRUP761", 49),
+    TLS_GROUP_ENTRY("sntrup761x25519", "", "X25519SNTRUP761", 49), /* Alias */
+#endif
     TLS_GROUP_ENTRY("x25519", "X25519", "X25519", 28),
     TLS_GROUP_ENTRY("x448", "X448", "X448", 29),
 #endif
@@ -316,6 +322,13 @@ static const TLS_SIGALG_CONSTANTS sigalg_constants_list[] = {
     { TLSEXT_SIGALG_slhdsa_shake_256s, 256, TLS1_3_VERSION, 0, DTLS1_3_VERSION, 0 },
     { TLSEXT_SIGALG_slhdsa_shake_256f, 256, TLS1_3_VERSION, 0, DTLS1_3_VERSION, 0 },
     { TLSEXT_SIGALG_sm2sig_sm3, 128, TLS1_3_VERSION, 0, DTLS1_3_VERSION, 0 },
+    /* 16..21: Composite SLH-DSA hybrids */
+    { TLSEXT_SIGALG_slhdsa_sha2_128s_ed25519, 128, TLS1_3_VERSION, 0, DTLS1_3_VERSION, 0 },
+    { TLSEXT_SIGALG_slhdsa_sha2_128f_ed25519, 128, TLS1_3_VERSION, 0, DTLS1_3_VERSION, 0 },
+    { TLSEXT_SIGALG_slhdsa_sha2_128s_ecdsa_p256, 128, TLS1_3_VERSION, 0, DTLS1_3_VERSION, 0 },
+    { TLSEXT_SIGALG_slhdsa_sha2_128f_ecdsa_p256, 128, TLS1_3_VERSION, 0, DTLS1_3_VERSION, 0 },
+    { TLSEXT_SIGALG_slhdsa_shake_128s_ed25519, 128, TLS1_3_VERSION, 0, DTLS1_3_VERSION, 0 },
+    { TLSEXT_SIGALG_slhdsa_sha2_192s_ecdsa_p384, 192, TLS1_3_VERSION, 0, DTLS1_3_VERSION, 0 },
 };
 
 #define TLS_SIGALG_ENTRY(tlsname, algorithm, oid, idx)               \
@@ -360,6 +373,18 @@ static const OSSL_PARAM param_sigalg_list[][10] = {
     TLS_SIGALG_ENTRY("slhdsa_shake_192f", "SLH-DSA-SHAKE-192f", "2.16.840.1.101.3.4.3.29", 12),
     TLS_SIGALG_ENTRY("slhdsa_shake_256s", "SLH-DSA-SHAKE-256s", "2.16.840.1.101.3.4.3.30", 13),
     TLS_SIGALG_ENTRY("slhdsa_shake_256f", "SLH-DSA-SHAKE-256f", "2.16.840.1.101.3.4.3.31", 14),
+#ifndef FIPS_MODULE
+#if !defined(OPENSSL_NO_ECX)
+    TLS_SIGALG_ENTRY("slhdsa_sha2_128s_ed25519", "SLH-DSA-SHA2-128s-Ed25519", "1.3.6.1.4.1.32473.205.1", 16),
+    TLS_SIGALG_ENTRY("slhdsa_sha2_128f_ed25519", "SLH-DSA-SHA2-128f-Ed25519", "1.3.6.1.4.1.32473.205.2", 17),
+    TLS_SIGALG_ENTRY("slhdsa_shake_128s_ed25519", "SLH-DSA-SHAKE-128s-Ed25519", "1.3.6.1.4.1.32473.205.5", 20),
+#endif
+#if !defined(OPENSSL_NO_EC)
+    TLS_SIGALG_ENTRY("slhdsa_sha2_128s_ecdsa_p256", "SLH-DSA-SHA2-128s-ECDSA-P256", "1.3.6.1.4.1.32473.205.3", 18),
+    TLS_SIGALG_ENTRY("slhdsa_sha2_128f_ecdsa_p256", "SLH-DSA-SHA2-128f-ECDSA-P256", "1.3.6.1.4.1.32473.205.4", 19),
+    TLS_SIGALG_ENTRY("slhdsa_sha2_192s_ecdsa_p384", "SLH-DSA-SHA2-192s-ECDSA-P384", "1.3.6.1.4.1.32473.205.6", 21),
+#endif
+#endif
 #endif
 #if !defined(FIPS_MODULE) && !defined(OPENSSL_NO_SM2) && !defined(OPENSSL_NO_SM3)
     TLS_SIGALG_ENTRY("sm2sig_sm3", "SM2", "1.2.156.10197.1 501", 15),

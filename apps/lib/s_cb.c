@@ -887,6 +887,12 @@ static STRINT_PAIR signature_tls13_scheme_list[] = {
     { "slhdsa_shake_192f", 0x091a },
     { "slhdsa_shake_256s", 0x091b },
     { "slhdsa_shake_256f", 0x091c },
+    { "slhdsa_sha2_128s_ed25519", 0xfe41 },
+    { "slhdsa_sha2_128f_ed25519", 0xfe42 },
+    { "slhdsa_sha2_128s_ecdsa_p256", 0xfe43 },
+    { "slhdsa_sha2_128f_ecdsa_p256", 0xfe44 },
+    { "slhdsa_shake_128s_ed25519", 0xfe45 },
+    { "slhdsa_sha2_192s_ecdsa_p384", 0xfe46 },
 
     /* GOST (https://tools.ietf.org/id/draft-smyshlyaev-tls12-gost-suites-04.html) */
     { "gostr34102001", 0xeded /* TLSEXT_SIGALG_gostr34102001_gostr3411 */ },

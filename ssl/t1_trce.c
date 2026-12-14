@@ -565,6 +565,7 @@ static const ssl_trace_tbl ssl_groups_tbl[] = {
     { 4591, "MLKEM1024X448" },
     { 25497, "X25519Kyber768Draft00" },
     { 25498, "SecP256r1Kyber768Draft00" },
+    { 0xFE30, "X25519SNTRUP761" },
     { 0xFF01, "arbitrary_explicit_prime_curves" },
     { 0xFF02, "arbitrary_explicit_char2_curves" }
 };
@@ -631,6 +632,12 @@ static const ssl_trace_tbl ssl_sigalg_tbl[] = {
     { TLSEXT_SIGALG_slhdsa_shake_192f, TLSEXT_SIGALG_slhdsa_shake_192f_name },
     { TLSEXT_SIGALG_slhdsa_shake_256s, TLSEXT_SIGALG_slhdsa_shake_256s_name },
     { TLSEXT_SIGALG_slhdsa_shake_256f, TLSEXT_SIGALG_slhdsa_shake_256f_name },
+    { TLSEXT_SIGALG_slhdsa_sha2_128s_ed25519, TLSEXT_SIGALG_slhdsa_sha2_128s_ed25519_name },
+    { TLSEXT_SIGALG_slhdsa_sha2_128f_ed25519, TLSEXT_SIGALG_slhdsa_sha2_128f_ed25519_name },
+    { TLSEXT_SIGALG_slhdsa_sha2_128s_ecdsa_p256, TLSEXT_SIGALG_slhdsa_sha2_128s_ecdsa_p256_name },
+    { TLSEXT_SIGALG_slhdsa_sha2_128f_ecdsa_p256, TLSEXT_SIGALG_slhdsa_sha2_128f_ecdsa_p256_name },
+    { TLSEXT_SIGALG_slhdsa_shake_128s_ed25519, TLSEXT_SIGALG_slhdsa_shake_128s_ed25519_name },
+    { TLSEXT_SIGALG_slhdsa_sha2_192s_ecdsa_p384, TLSEXT_SIGALG_slhdsa_sha2_192s_ecdsa_p384_name },
 };
 
 static const ssl_trace_tbl ssl_ctype_tbl[] = {

@@ -119,6 +119,7 @@ DEPEND[]=crypto/core_names.c \
          providers/implementations/kem/ml_kem_kem.inc \
          providers/implementations/kem/mlx_kem.inc \
          providers/implementations/kem/rsa_kem.inc \
+         providers/implementations/kem/sntrup761_kem.inc \
          providers/implementations/keymgmt/dh_kmgmt.inc \
          providers/implementations/keymgmt/dsa_kmgmt.inc \
          providers/implementations/keymgmt/ecx_kmgmt.inc \
@@ -129,6 +130,8 @@ DEPEND[]=crypto/core_names.c \
          providers/implementations/keymgmt/ml_kem_kmgmt.inc \
          providers/implementations/keymgmt/mlx_kmgmt.inc \
          providers/implementations/keymgmt/slh_dsa_kmgmt.inc \
+         providers/implementations/keymgmt/slh_dsa_hybrid_kmgmt.inc \
+         providers/implementations/keymgmt/sntrup761_kmgmt.inc \
          providers/implementations/keymgmt/template_kmgmt.inc \
          providers/implementations/signature/dsa_sig.inc \
          providers/implementations/signature/ecdsa_sig.inc \
@@ -138,6 +141,7 @@ DEPEND[]=crypto/core_names.c \
          providers/implementations/signature/ml_dsa_sig.inc \
          providers/implementations/signature/rsa_sig.inc \
          providers/implementations/signature/slh_dsa_sig.inc \
+         providers/implementations/signature/slh_dsa_hybrid_sig.inc \
          providers/implementations/signature/sm2_sig.inc \
          providers/implementations/skeymgmt/generic.inc \
          providers/implementations/storemgmt/file_store_any2obj.inc \
@@ -266,6 +270,7 @@ DEPEND[crypto/core_names.c \
        providers/implementations/kem/ml_kem_kem.inc \
        providers/implementations/kem/mlx_kem.inc \
        providers/implementations/kem/rsa_kem.inc \
+       providers/implementations/kem/sntrup761_kem.inc \
        providers/implementations/keymgmt/dh_kmgmt.inc \
        providers/implementations/keymgmt/dsa_kmgmt.inc \
        providers/implementations/keymgmt/ecx_kmgmt.inc \
@@ -276,6 +281,8 @@ DEPEND[crypto/core_names.c \
        providers/implementations/keymgmt/ml_kem_kmgmt.inc \
        providers/implementations/keymgmt/mlx_kmgmt.inc \
        providers/implementations/keymgmt/slh_dsa_kmgmt.inc \
+       providers/implementations/keymgmt/slh_dsa_hybrid_kmgmt.inc \
+       providers/implementations/keymgmt/sntrup761_kmgmt.inc \
        providers/implementations/keymgmt/template_kmgmt.inc \
        providers/implementations/signature/dsa_sig.inc \
        providers/implementations/signature/ecdsa_sig.inc \
@@ -285,6 +292,7 @@ DEPEND[crypto/core_names.c \
        providers/implementations/signature/ml_dsa_sig.inc \
        providers/implementations/signature/rsa_sig.inc \
        providers/implementations/signature/slh_dsa_sig.inc \
+       providers/implementations/signature/slh_dsa_hybrid_sig.inc \
        providers/implementations/signature/sm2_sig.inc \
        providers/implementations/skeymgmt/generic.inc \
        providers/implementations/storemgmt/file_store_any2obj.inc \
@@ -416,6 +424,8 @@ GENERATE[providers/implementations/kem/mlx_kem.inc]=\
     providers/implementations/kem/mlx_kem.inc.in
 GENERATE[providers/implementations/kem/rsa_kem.inc]=\
     providers/implementations/kem/rsa_kem.inc.in
+GENERATE[providers/implementations/kem/sntrup761_kem.inc]=\
+    providers/implementations/kem/sntrup761_kem.inc.in
 GENERATE[providers/implementations/keymgmt/dh_kmgmt.inc]=\
     providers/implementations/keymgmt/dh_kmgmt.inc.in
 GENERATE[providers/implementations/keymgmt/dsa_kmgmt.inc]=\
@@ -436,6 +446,10 @@ GENERATE[providers/implementations/keymgmt/mlx_kmgmt.inc]=\
     providers/implementations/keymgmt/mlx_kmgmt.inc.in
 GENERATE[providers/implementations/keymgmt/slh_dsa_kmgmt.inc]=\
     providers/implementations/keymgmt/slh_dsa_kmgmt.inc.in
+GENERATE[providers/implementations/keymgmt/slh_dsa_hybrid_kmgmt.inc]=\
+    providers/implementations/keymgmt/slh_dsa_hybrid_kmgmt.inc.in
+GENERATE[providers/implementations/keymgmt/sntrup761_kmgmt.inc]=\
+    providers/implementations/keymgmt/sntrup761_kmgmt.inc.in
 GENERATE[providers/implementations/keymgmt/template_kmgmt.inc]=\
     providers/implementations/keymgmt/template_kmgmt.inc.in
 GENERATE[providers/implementations/signature/dsa_sig.inc]=\
@@ -454,6 +468,8 @@ GENERATE[providers/implementations/signature/rsa_sig.inc]=\
     providers/implementations/signature/rsa_sig.inc.in
 GENERATE[providers/implementations/signature/slh_dsa_sig.inc]=\
     providers/implementations/signature/slh_dsa_sig.inc.in
+GENERATE[providers/implementations/signature/slh_dsa_hybrid_sig.inc]=\
+    providers/implementations/signature/slh_dsa_hybrid_sig.inc.in
 GENERATE[providers/implementations/signature/sm2_sig.inc]=\
     providers/implementations/signature/sm2_sig.inc.in
 GENERATE[providers/implementations/skeymgmt/generic.inc]=\

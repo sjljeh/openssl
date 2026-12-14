@@ -71,6 +71,8 @@
 #define OSSL_TLS_GROUP_ID_SecP384r1MLKEM1024 0x11ED
 #define OSSL_TLS_GROUP_ID_curveSM2MLKEM768 0x11EE
 #define OSSL_TLS_GROUP_ID_MLKEM1024X448 0x11EF
+/* Private-use TLS 1.3 NamedGroup (RFC 8446 Section 4.2.7: 0xFE00..0xFEFF) */
+#define OSSL_TLS_GROUP_ID_X25519SNTRUP761 0xFE30
 
 /*
  * RFC 7919: "Codepoints ... between 256 and 511, inclusive ... are set aside

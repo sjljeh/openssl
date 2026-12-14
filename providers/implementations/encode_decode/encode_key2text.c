@@ -27,6 +27,7 @@
 #include "crypto/rsa.h" /* RSA_PSS_PARAMS_30, etc... */
 #include "crypto/ml_dsa.h"
 #include "crypto/slh_dsa.h"
+#include "crypto/slh_dsa_hybrid.h"
 #include "prov/bio.h"
 #include "prov/implementations.h"
 #include "internal/encoder.h"
@@ -455,6 +456,44 @@ static int slh_dsa_to_text(BIO *out, const void *key, int selection)
 {
     return ossl_slh_dsa_key_to_text(out, (const SLH_DSA_KEY *)key, selection);
 }
+
+#if !defined(OPENSSL_NO_EC) || !defined(OPENSSL_NO_ECX)
+static int slh_dsa_hybrid_to_text(BIO *out, const void *vkey, int selection)
+{
+    const SLH_DSA_HYBRID_KEY *key = vkey;
+    uint8_t *pub = NULL, *priv = NULL;
+    size_t pub_len = 0, priv_len = 0;
+    int ret = 0;
+
+    if (out == NULL || key == NULL || key->params == NULL)
+        return 0;
+
+    if ((selection & OSSL_KEYMGMT_SELECT_PRIVATE_KEY) != 0 && key->has_priv) {
+        if (BIO_printf(out, "%s Private-Key:\n", key->params->alg_name) <= 0)
+            goto err;
+        if (!ossl_slh_dsa_hybrid_serialize_priv(key, &priv, &priv_len)
+            || !ossl_bio_print_labeled_buf(out, "priv:", priv, priv_len))
+            goto err;
+    } else if ((selection & OSSL_KEYMGMT_SELECT_PUBLIC_KEY) != 0 && key->has_pub) {
+        if (BIO_printf(out, "%s Public-Key:\n", key->params->alg_name) <= 0)
+            goto err;
+    } else {
+        if (BIO_printf(out, "%s Key:\n", key->params->alg_name) <= 0)
+            goto err;
+    }
+
+    if ((selection & OSSL_KEYMGMT_SELECT_PUBLIC_KEY) != 0 && key->has_pub) {
+        if (!ossl_slh_dsa_hybrid_serialize_pub(key, &pub, &pub_len)
+            || !ossl_bio_print_labeled_buf(out, "pub:", pub, pub_len))
+            goto err;
+    }
+    ret = 1;
+err:
+    OPENSSL_secure_clear_free(priv, priv_len);
+    OPENSSL_free(pub);
+    return ret;
+}
+#endif /* !defined(OPENSSL_NO_EC) || !defined(OPENSSL_NO_ECX) */
 #endif /* OPENSSL_NO_SLH_DSA */
 
 static int rsa_to_text(BIO *out, const void *key, int selection)
@@ -751,6 +790,16 @@ MAKE_TEXT_ENCODER(slh_dsa_shake_192s, slh_dsa);
 MAKE_TEXT_ENCODER(slh_dsa_shake_192f, slh_dsa);
 MAKE_TEXT_ENCODER(slh_dsa_shake_256s, slh_dsa);
 MAKE_TEXT_ENCODER(slh_dsa_shake_256f, slh_dsa);
+#if !defined(OPENSSL_NO_ECX)
+MAKE_TEXT_ENCODER(slh_dsa_hybrid_sha2_128s_ed25519, slh_dsa_hybrid);
+MAKE_TEXT_ENCODER(slh_dsa_hybrid_sha2_128f_ed25519, slh_dsa_hybrid);
+MAKE_TEXT_ENCODER(slh_dsa_hybrid_shake_128s_ed25519, slh_dsa_hybrid);
+#endif
+#if !defined(OPENSSL_NO_EC)
+MAKE_TEXT_ENCODER(slh_dsa_hybrid_sha2_128s_ecdsa_p256, slh_dsa_hybrid);
+MAKE_TEXT_ENCODER(slh_dsa_hybrid_sha2_128f_ecdsa_p256, slh_dsa_hybrid);
+MAKE_TEXT_ENCODER(slh_dsa_hybrid_sha2_192s_ecdsa_p384, slh_dsa_hybrid);
+#endif
 #endif
 
 #ifndef OPENSSL_NO_LMS

@@ -29,6 +29,7 @@ SOURCE[$RSA_GOAL]=rsa_sig.c
 
 DEPEND[ml_dsa_sig.o]=../../common/include/prov/der_ml_dsa.h
 DEPEND[slh_dsa_sig.o]=../../common/include/prov/der_slh_dsa.h
+DEPEND[slh_dsa_hybrid_sig.o]=../../common/include/prov/der_slh_dsa_hybrid.h
 DEPEND[rsa_sig.o]=../../common/include/prov/der_rsa.h
 DEPEND[dsa_sig.o]=../../common/include/prov/der_dsa.h
 DEPEND[ecdsa_sig.o]=../../common/include/prov/der_ec.h
@@ -47,4 +48,7 @@ ENDIF
 
 IF[{- !$disabled{'slh-dsa'} -}]
   SOURCE[$SLH_DSA_GOAL]=slh_dsa_sig.c
+  IF[{- !$disabled{ec} || !$disabled{ecx} -}]
+    SOURCE[../../libdefault.a]=slh_dsa_hybrid_sig.c
+  ENDIF
 ENDIF

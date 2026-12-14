@@ -68,4 +68,9 @@ ENDIF
 
 IF[{- !$disabled{'slh-dsa'} -}]
   SOURCE[$SLH_DSA_GOAL]=slh_dsa_kmgmt.c
+  IF[{- !$disabled{ec} || !$disabled{ecx} -}]
+    SOURCE[../../libdefault.a]=slh_dsa_hybrid_kmgmt.c
+  ENDIF
 ENDIF
+
+SOURCE[../../libdefault.a]=sntrup761_kmgmt.c
