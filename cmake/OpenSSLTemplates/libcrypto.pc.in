@@ -1,0 +1,12 @@
+prefix=@OPENSSL_PC_PREFIX@
+exec_prefix=${prefix}
+libdir=@OPENSSL_PC_LIBDIR@
+includedir=@OPENSSL_PC_INCLUDEDIR@
+modulesdir=${libdir}/@OPENSSL_MODULES_SUBDIR@
+
+Name: OpenSSL-libcrypto
+Description: OpenSSL cryptography library
+Version: @OPENSSL_FULL_VERSION_STR@
+Libs: -L${libdir} -l@OPENSSL_PC_CRYPTO_LIB@
+Libs.private: @OPENSSL_PC_PRIVATE_LIBS@
+Cflags: -I${includedir}

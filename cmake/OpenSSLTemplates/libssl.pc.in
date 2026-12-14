@@ -1,0 +1,11 @@
+prefix=@OPENSSL_PC_PREFIX@
+exec_prefix=${prefix}
+libdir=@OPENSSL_PC_LIBDIR@
+includedir=@OPENSSL_PC_INCLUDEDIR@
+
+Name: OpenSSL-libssl
+Description: Secure Sockets Layer and cryptography libraries
+Version: @OPENSSL_FULL_VERSION_STR@
+Requires.private: libcrypto
+Libs: -L${libdir} -l@OPENSSL_PC_SSL_LIB@
+Cflags: -I${includedir}
